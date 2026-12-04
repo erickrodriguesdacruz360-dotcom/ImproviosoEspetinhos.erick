@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Improviso Espetinhos</title>
+<style>
+:root{color-scheme:dark;--card:#1f1a14;--line:#3a2e1c;--tx:#fff3dc;--mut:#b8a98c;--gold:#f6b93b;--inp:#0e0c0a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--tx);font:16px system-ui,Roboto,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:16px}
+h1{font-family:Georgia,serif;color:var(--gold);margin:8px 0 2px;font-size:26px}
+h2{font-family:Georgia,serif;color:var(--gold);text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:8px;margin:22px 0 12px}
+h3{margin:16px 0 8px;font-size:18px}
+.mut{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:#000;z-index:5}
+.chip{flex:none;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px}
+.chip.on{background:var(--gold);color:#1a1100;font-weight:700}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.it img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.it .i{flex:1;min-width:0}.it b{display:block}
+.pr{color:var(--gold);font-weight:700}
+button{font:inherit;cursor:pointer}
+.add{background:#3a2a12;color:var(--gold);border:1px solid #6b4d1a;border-radius:10px;padding:10px 14px;font-weight:600}
+.big{width:100%;background:linear-gradient(135deg,#f6b93b,#e8772a);color:#1a0d00;border:0;border-radius:14px;padding:16px;font-weight:800;font-size:17px}
+.sec{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.dang{color:#ff8a7a}
+.cartbtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto;padding:14px 20px;z-index:8;box-shadow:0 4px 16px #000a}
+.ov{position:fixed;inset:0;background:#000c;z-index:20;overflow-y:auto}
+.box{background:#1b160f;max-width:640px;margin:0 auto;min-height:100%;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+input,select,textarea{width:100%;background:var(--inp);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;margin:6px 0 12px}
+label{color:var(--mut)}
+.q{display:flex;align-items:center;gap:10px}.q button{width:36px;height:36px;background:#3a2a12;color:var(--gold);border:1px solid #6b4d1a;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tot{display:flex;justify-content:space-between;color:var(--gold);font-size:22px;font-weight:800;margin:14px 0}
+.ok{text-align:center;padding-top:40px}.ok .n{font-size:48px;font-weight:800;color:var(--gold)}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ord.novo{border-color:var(--gold)}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;background:#444}.tag.novo{background:var(--gold);color:#1a1100}
+.pe{display:grid;grid-template-columns:1fr 90px;gap:8px}
+.pe input{margin:0}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.err{color:#ff8a7a;margin:-6px 0 10px;min-height:1em}
+</style></head><body>
+<div class="w" id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://dmyicubdoxckiioogkbn.supabase.co';
+const SB_KEY='sb_publishable_y5zl4a6hWF8TtU8sdCEQ-w_oNEZz4te';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const RAW=`Espetinhos||Espetinho de carne|10
+Espetinhos||Espetinho de frango|10
+Espetinhos||Coração|10
+Espetinhos||Linguiça|10
+Espetinhos||Misto|10
+Espetinhos||Linguiça apimentada|10
+Espetinhos||Linguiça cuiabana|11
+Espetinhos||Kafta recheada com queijo|11
+Espetinhos||Panceta|11
+Espetinhos||Medalhão de frango|11
+Espetinhos||Medalhão de carne|11
+Espetinhos||Tulipa|11
+Espetinhos||Filé de sobrecoxa|10
+Espetinhos||Filé de costela suína|10
+Espetinhos||Filé de costela bovina|10
+Espetinhos||Pão de alho|9
+Espetinhos||Queijo coalho|9
+Porções||Batata frita 400g|24
+Porções||Batata + 2 espetinhos de queijo|42
+Porções||Batata + 2 pães de alho|42
+Porções||Batata + 2 espetinhos de carne|50
+Porções||Batata + 2 cuiabanas|52
+Cervejas|Litrão|Skol litrão|15
+Cervejas|Litrão|Brahma Duplo Malte litrão|16
+Cervejas|Litrão|Original litrão|20
+Cervejas|Litrão|Petra litrão|15
+Cervejas|Litrão|Itaipava litrão|13
+Cervejas|Litrão|Amstel litrão|16
+Cervejas|Cerveja 600 ml|Heineken 600ml|18
+Cervejas|Cerveja 600 ml|Original 600ml|15
+Cervejas|Cerveja 600 ml|Petra 600ml|13
+Cervejas|Cerveja 600 ml|Amstel 600ml|15
+Cervejas|Cerveja 600 ml|Itaipava 600ml|11
+Cervejas|Baldes com 4 cervejas|Balde com 4 Original|58
+Cervejas|Baldes com 4 cervejas|Balde com 4 Petra|59
+Cervejas|Baldes com 4 cervejas|Balde com 4 Heineken|52
+Cervejas|Baldes com 4 cervejas|Balde com 4 Amstel|52
+Cervejas|Baldes com 4 cervejas|Balde com 4 Itaipava|44
+Cervejas|Cervejas em lata|Skol lata 350ml|7
+Cervejas|Cervejas em lata|Heineken lata 350ml|9
+Cervejas|Cervejas em lata|Itaipava lata 350ml|6
+Cervejas|Ice / Long Neck|Ice limão|10
+Cervejas|Ice / Long Neck|Ice tangerina|10
+Cervejas|Ice / Long Neck|Ice frutas vermelhas|10
+Cervejas|Ice / Long Neck|Heineken Zero|12
+Cervejas|Ice / Long Neck|Red Bull|12
+Drinks e doses||Caipirinha de cachaça com limão|20
+Drinks e doses||Caipirinha de limão com rapadura|15
+Drinks e doses||Caipihirosca c/ limão|25
+Drinks e doses||Gin c/ tônica|20
+Drinks e doses|Dose whisky|Cavalo Branco|14
+Drinks e doses|Dose whisky|Jack Daniel’s|26
+Drinks e doses|Dose whisky|Black Label|17
+Drinks e doses|Dose whisky|Passport|10
+Drinks e doses|Copo com Red Bull|Jack Daniel’s com Red Bull|48
+Drinks e doses|Copo com Red Bull|Red Label com Red Bull|36
+Drinks e doses|Copo com Red Bull|Cavalo Branco com Red Bull|32
+Drinks e doses|Copo com Red Bull|Passport com Red Bull|28.6
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Coca-Cola lata|7
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Coca-Cola Zero lata|7
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Guaraná|7
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Fanta|7
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Tônica|7
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Coca-Cola 600ml|9
+Refrigerantes e águas|Bebidas 350 ml / 600 ml|Coca KS|9
+Refrigerantes e águas|Água 500 ml|Água sem gás|3
+Refrigerantes e águas|Água 500 ml|Água com gás|4
+Refrigerantes e águas|Água 500 ml|Água com gás e limão|4.5
+Refrigerantes e águas|Refrigerantes 2 litros|Coca-Cola 2 litros|17
+Refrigerantes e águas|Refrigerantes 2 litros|Coca retornável 2 litros|12
+Refrigerantes e águas|Refrigerantes 2 litros|Convenção 2 litros|10
+Sucos naturais||Suco natural de laranja|12
+Sucos naturais||Suco natural de limão|12
+Sucos naturais||Suco Del Valle|9`;
+
+let menu=[],orders=[],user=null,cart={},cat='',view='menu',cartOpen=false,done=null,tab='ped',armed='',err='',busy=false,loaded=false,ch=null,lastEmail='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cats=()=>[...new Set(menu.map(m=>m.cat))];
+const visCats=()=>[...new Set(menu.filter(m=>m.on).map(m=>m.cat))];
+const cartItems=()=>Object.entries(cart).map(([id,q])=>({m:menu.find(x=>x.id===id),q})).filter(x=>x.m);
+const total=()=>cartItems().reduce((a,x)=>a+x.m.price*x.q,0);
+const count=()=>cartItems().reduce((a,x)=>a+x.q,0);
+const COL={name:'name',cat:'category',price:'price',img:'image_url',on:'active'};
+
+// ===== Supabase =====
+const map=r=>({id:r.id,cat:r.category,sub:r.sub||'',name:r.name,price:Number(r.price),img:r.image_url||'',on:r.active});
+async function loadMenu(){const{data,error}=await sb.from('products').select('*').order('sort').order('name');if(!error)menu=data.map(map);loaded=true}
+async function loadOrders(){if(!user)return;const{data}=await sb.from('orders').select('*').order('id',{ascending:false}).limit(200);orders=data||[]}
+async function afterLogin(){
+  const{data}=await sb.auth.getSession();user=data.session?data.session.user:null;
+  if(user){await Promise.all([loadMenu(),loadOrders()]);if(!ch)ch=sb.channel('ord').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async p=>{await loadOrders();if(p.eventType==='INSERT')beep();if(view==='admin'&&tab==='ped')render()}).subscribe()}
+}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
+
+function render(){$('#app').innerHTML=view==='menu'?pageMenu():view==='login'?pageLogin():pageAdmin()}
+
+// ===== Cliente =====
+function itemHtml(m){return `<div class="it">${m.img?`<img src="${esc(m.img)}" alt="">`:''}<div class="i"><b>${esc(m.name)}</b><span class="pr">${R(m.price)}</span></div><button class="add" onclick="add('${m.id}')">Adicionar +</button></div>`}
+function pageMenu(){
+  let h=`<h1>Improviso Espetinhos</h1><div class="mut">Escolha seus favoritos e faça o pedido pela mesa.</div>`;
+  if(!loaded)return h+'<p class="mut">Carregando cardápio…</p>';
+  const vc=visCats(); if(!vc.includes(cat))cat=vc[0]||'';
+  const its=menu.filter(m=>m.on&&m.cat===cat), subs=[...new Set(its.map(m=>m.sub))];
+  if(!vc.length)h+='<p class="mut">Cardápio em breve.</p>';
+  else h+=`<div class="chips">${vc.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="setCat(this.dataset.c)" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><h2>${esc(cat)}</h2>`;
+  subs.forEach(s=>{if(s)h+=`<h3>${esc(s)}</h3>`;h+=its.filter(m=>m.sub===s).map(itemHtml).join('')});
+  h+=`<p style="text-align:center;margin-top:40px"><button class="mut" style="background:none;border:0" onclick="go('${user?'admin':'login'}')">${user?'Abrir painel':'Área do administrador'}</button></p><div style="height:80px"></div>`;
+  if(count())h+=`<button class="big cartbtn" onclick="openCart(1)">🛒 Ver pedido (${count()}) · ${R(total())}</button>`;
+  if(cartOpen)h+=cartHtml();
+  if(done)h+=`<div class="ov"><div class="box ok"><div style="font-size:56px">✅</div><h1 style="font-size:30px;color:var(--tx)">Pedido recebido!</h1><div class="n">${done}</div><p>Aguarde, já vamos levar até a sua mesa.</p><button class="big" onclick="done=null;render()">Novo pedido</button></div></div>`;
+  return h;
+}
+function cartHtml(){
+  const its=cartItems();
+  return `<div class="ov"><div class="box"><div class="row" style="border:0"><h1 style="margin:0;color:var(--tx)">🛒 Seu pedido</h1><button class="sec" onclick="openCart(0)">Fechar</button></div>
+  ${its.map(x=>`<div class="row"><div><b>${esc(x.m.name)}</b><br><span class="pr">${R(x.m.price)}</span></div><div class="q"><button onclick="qty('${x.m.id}',-1)">−</button><b>${x.q}</b><button onclick="qty('${x.m.id}',1)">+</button></div></div>`).join('')}
+  <div class="tot"><span>Total</span><span>${R(total())}</span></div>
+  <label>Nome completo</label><input id="cn" placeholder="Digite seu nome completo" autocomplete="name">
+  <label>Mesa</label><select id="cm"><option value="">Escolha a mesa</option>${[1,2,3,4,5,6,7].map(n=>`<option>${n}</option>`).join('')}</select>
+  <div class="err">${esc(err)}</div>
+  <button class="big" onclick="send()">${busy?'Enviando…':'Concluir pedido'}</button></div></div>`;
+}
+function setCat(c){cat=c;render();scrollTo(0,0)}
+function add(id){cart[id]=(cart[id]||0)+1;render()}
+function qty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];if(!count())cartOpen=false;render()}
+function openCart(v){cartOpen=!!v;err='';render()}
+function keep(n,m){render();$('#cn').value=n;$('#cm').value=m}
+async function send(){
+  const n=$('#cn').value.trim(), m=$('#cm').value;
+  if(n.length<3){err='Digite seu nome completo.';keep(n,m);return}
+  if(!m){err='Escolha o número da mesa.';keep(n,m);return}
+  const its=cartItems(); if(!its.length||busy)return;
+  busy=true;err='';keep(n,m);
+  const{data,error}=await sb.rpc('place_order',{p_name:n,p_table:+m,p_items:its.map(x=>({id:x.m.id,q:x.q}))});
+  busy=false;
+  if(error){err='Não foi possível enviar. Tente novamente.';keep(n,m);return}
+  done='#'+String(data).padStart(3,'0');cart={};cartOpen=false;err='';render();
+}
+
+// ===== Admin =====
+function go(v){view=v;err='';render();scrollTo(0,0)}
+function pageLogin(){return `<h1>Administrador</h1><p class="mut">Entre com seu e-mail e senha.</p><input id="em" type="email" placeholder="E-mail" value="${esc(lastEmail)}" autocomplete="username"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><div class="err">${esc(err)}</div><button class="big" onclick="login()">${busy?'Entrando…':'Entrar'}</button><p><button class="sec" onclick="go('menu')">← Voltar ao cardápio</button></p>`}
+async function login(){
+  if(busy)return;lastEmail=$('#em').value.trim();busy=true;render();
+  const{error}=await sb.auth.signInWithPassword({email:lastEmail,password:$('#pw').value});
+  busy=false;
+  if(error){err='E-mail ou senha incorretos.';render();return}
+  await afterLogin();go('admin');
+}
+async function logout(){await sb.auth.signOut();user=null;orders=[];if(ch){sb.removeChannel(ch);ch=null}await loadMenu();go('menu')}
+function pageAdmin(){
+  if(!user){view='login';return pageLogin()}
+  const nn=orders.filter(o=>o.status==='novo').length;
+  const T=(k,l)=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';err='';render()">${l}</button>`;
+  let h=`<h1>Painel</h1><div class="chips">${T('ped','Pedidos'+(nn?' ('+nn+')':''))}${T('prod','Produtos')}${T('cfg','Senha')}<button class="chip" onclick="go('menu')">Ver cardápio</button><button class="chip" onclick="logout()">Sair</button></div><div class="err">${esc(err)}</div>`;
+  if(tab==='ped')h+=orders.length?orders.map(o=>{const num='#'+String(o.id).padStart(3,'0');return `<div class="ord ${o.status}"><div class="row" style="border:0;padding:0"><b style="font-size:20px;color:var(--gold)">${num}</b><span class="tag ${o.status}">${o.status==='novo'?'NOVO':'ENTREGUE'}</span></div>
+    <div><b>${esc(o.customer_name)}</b> · Mesa ${o.table_number}</div><div class="mut">${new Date(o.created_at).toLocaleString('pt-BR')}</div>
+    <ul>${o.items.map(i=>`<li>${i.qty}× ${esc(i.name)}</li>`).join('')}</ul><b class="pr">Total ${R(o.total)}</b>
+    <div class="bar">${o.status==='novo'?`<button class="add" onclick="ost(${o.id})">Marcar como entregue</button>`:''}<button class="sec dang" onclick="odel(${o.id})">${armed==o.id?'Toque de novo para excluir':'Excluir'}</button></div></div>`}).join(''):'<p class="mut">Nenhum pedido ainda.</p>';
+  if(tab==='prod'){
+    if(!menu.length)h+=`<div class="ord"><p>O banco está vazio.</p><button class="big" onclick="seed()">Importar cardápio inicial</button></div>`;
+    h+=`<div class="ord"><b>Novo produto</b><input id="nn" placeholder="Nome"><div class="pe"><input id="nc" list="cl" placeholder="Categoria"><input id="np" type="number" step="0.01" placeholder="Preço"></div><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><button class="big" style="margin-top:10px" onclick="pnew()">Adicionar produto</button></div>`;
+    h+=menu.map(m=>`<div class="ord"><input value="${esc(m.name)}" onchange="pset('${m.id}','name',this.value)"><div class="pe"><input value="${esc(m.cat)}" onchange="pset('${m.id}','cat',this.value)"><input type="number" step="0.01" value="${m.price}" onchange="pset('${m.id}','price',+this.value)"></div>
+    <div class="bar">${m.img?`<img src="${esc(m.img)}" width="48" height="48" style="border-radius:8px;object-fit:cover">`:''}<label class="sec" style="cursor:pointer">📷 Foto<input type="file" accept="image/*" hidden onchange="photo('${m.id}',this.files[0])"></label>
+    <button class="sec" onclick="pset('${m.id}','on',${m.on?0:1})">${m.on?'Visível':'Oculto'}</button><button class="sec dang" onclick="pdel('${m.id}')">${armed===m.id?'Confirmar':'Excluir'}</button></div></div>`).join('');
+  }
+  if(tab==='cfg')h+=`<label>Nova senha</label><input id="np2" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"><button class="big" onclick="chpass()">Salvar senha</button>`;
+  return h;
+}
+async function fail(e){if(e){err='Erro: '+e.message;render();return true}return false}
+async function ost(id){if(await fail((await sb.from('orders').update({status:'entregue'}).eq('id',id)).error))return;await loadOrders();render()}
+async function odel(id){if(armed==id){armed='';if(await fail((await sb.from('orders').delete().eq('id',id)).error))return;await loadOrders()}else armed=id;render()}
+async function pset(id,k,v){if(k==='on')v=!!v;if(await fail((await sb.from('products').update({[COL[k]]:v}).eq('id',id)).error))return;await loadMenu();render()}
+async function pdel(id){if(armed===id){armed='';if(await fail((await sb.from('products').delete().eq('id',id)).error))return;await loadMenu()}else armed=id;render()}
+async function pnew(){const n=$('#nn').value.trim(),c=$('#nc').value.trim(),p=+$('#np').value;if(!n||!c||!(p>=0))return;if(await fail((await sb.from('products').insert({name:n,category:c,price:p,sort:menu.length})).error))return;await loadMenu();render()}
+async function seed(){const rows=RAW.split('\n').map((l,i)=>{const[c,s,n,p]=l.split('|');return{category:c,sub:s,name:n,price:+p,sort:i}});if(await fail((await sb.from('products').insert(rows)).error))return;await loadMenu();render()}
+function photo(id,f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    c.toBlob(async b=>{const path=id+'-'+Date.now()+'.jpg';const up=await sb.storage.from('fotos').upload(path,b,{contentType:'image/jpeg'});if(await fail(up.error))return;pset(id,'img',sb.storage.from('fotos').getPublicUrl(path).data.publicUrl)},'image/jpeg',.75)};im.src=r.result};
+  r.readAsDataURL(f);
+}
+async function chpass(){const v=$('#np2').value;if(v.length<6){err='Use pelo menos 6 caracteres.';render();return}if(await fail((await sb.auth.updateUser({password:v})).error))return;err='Senha alterada ✔';render()}
+
+(async()=>{render();await loadMenu();render();await afterLogin();render();
+  setInterval(async()=>{if(view==='menu'&&!cartOpen&&!done&&!busy){await loadMenu();render()}},30000)})();
+
+</script></body></html>
